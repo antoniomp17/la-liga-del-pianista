@@ -147,7 +147,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         setStudents(resData.data.students);
         setFullRanking(resData.data.fullRanking);
 
-        const officialWeek = resData.data.settings.currentWeek || getCurrentCalendarWeek();
+        const calendarWeek = getCurrentCalendarWeek();
+        const officialWeek = Math.max(resData.data.settings.currentWeek || 1, calendarWeek);
         const weekToKeep =
           targetWeek ??
           (hasInitializedWeekRef.current ? selectedWeek : officialWeek);
