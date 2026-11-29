@@ -312,3 +312,55 @@ export function generateInitial28Students(): Student[] {
     };
   });
 }
+
+const SPANISH_MONTHS: Record<string, number> = {
+  ene: 0,
+  feb: 1,
+  mar: 2,
+  abr: 3,
+  may: 4,
+  jun: 5,
+  jul: 6,
+  ago: 7,
+  sep: 8,
+  oct: 9,
+  nov: 10,
+  dic: 11,
+};
+
+/**
+ * Calcula el número de semana del calendario oficial correspondiente a una fecha dada.
+ * Cada semana permanece activa desde su fecha de inicio hasta el día anterior al inicio de la siguiente.
+ */
+export function getCurrentCalendarWeek(referenceDate: Date = new Date()): number {
+  const today = new Date(
+    referenceDate.getFullYear(),
+    referenceDate.getMonth(),
+    referenceDate.getDate()
+  );
+  const schoolYearStart =
+    today.getMonth() >= 7 ? today.getFullYear() : today.getFullYear() - 1;
+
+  let activeWeek = OFFICIAL_CALENDAR[0]?.weekNumber ?? 1;
+
+  for (const week of OFFICIAL_CALENDAR) {
+    const startPart = week.dates.split("-")[0]?.trim().toLowerCase();
+    if (!startPart) continue;
+
+    const [dayStr, monthStr] = startPart.split(/\s+/);
+    const day = Number(dayStr);
+    const month = SPANISH_MONTHS[monthStr];
+    if (!Number.isFinite(day) || month === undefined) continue;
+
+    const year = month >= 7 ? schoolYearStart : schoolYearStart + 1;
+    const weekStart = new Date(year, month, day);
+
+    if (today >= weekStart) {
+      activeWeek = week.weekNumber;
+    } else {
+      break;
+    }
+  }
+
+  return activeWeek;
+}

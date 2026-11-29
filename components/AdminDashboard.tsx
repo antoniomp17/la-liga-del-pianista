@@ -30,7 +30,7 @@ import {
 } from "lucide-react";
 import { ContestSettings, Student } from "@/types/contest";
 import { FullRankedStudent } from "@/lib/ranking";
-import { OFFICIAL_CALENDAR } from "@/lib/contestData";
+import { OFFICIAL_CALENDAR, getCurrentCalendarWeek } from "@/lib/contestData";
 
 interface AdminDashboardProps {
   onLogout: () => void;
@@ -56,7 +56,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [activeTab, setActiveTab] = useState<"scores" | "ranking" | "students" | "settings">("scores");
 
   // Estado para la carga semanal
-  const [selectedWeek, setSelectedWeek] = useState<number>(1);
+  const [selectedWeek, setSelectedWeek] = useState<number>(() => getCurrentCalendarWeek());
   const [weeklyScoresInput, setWeeklyScoresInput] = useState<{
     [studentId: string]: { [testId: string]: number | string };
   }>({});
@@ -64,8 +64,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [searchTerm, setSearchTerm] = useState("");
   const [mobileScoresView, setMobileScoresView] = useState<"cards" | "table">("cards");
   const [rankingView, setRankingView] = useState<"cards" | "table">("cards");
-  const [hideGraded, setHideGraded] = useState<boolean>(false);
-  const [filterTab, setFilterTab] = useState<"all" | "pending" | "completed">("all");
+  const [hideGraded, setHideGraded] = useState<boolean>(true);
+  const [filterTab, setFilterTab] = useState<"all" | "pending" | "completed">("pending");
   const [savingStudentId, setSavingStudentId] = useState<string | null>(null);
 
   // Estado para gestión y edición de alumnos
@@ -227,7 +227,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         })
       );
 
-      setSaveSuccessMessage(`✅ ¡Puntos guardados y check [✓] marcado para ${studentName} en la Semana ${selectedWeek}!`);
+      setSaveSuccessMessage(`✅ ¡Puntos guardados para ${studentName} en la Semana ${selectedWeek}! Queda guardado fuera del listado principal.`);
       setTimeout(() => setSaveSuccessMessage(""), 4000);
 
       // Recargar datos en segundo plano conservando la semana seleccionada
@@ -921,7 +921,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     }`}
                   >
                     <CheckCircle2 className="w-3 h-3 text-emerald-700" />
-                    <span>Con check ({completedCount})</span>
+                    <span>Guardados ({completedCount})</span>
                   </button>
                 </div>
               </div>
@@ -1232,10 +1232,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                             onClick={() => handleUncheckSingleStudent(student.id, student.name)}
                             disabled={savingStudentId === student.id}
                             className="inline-flex items-center gap-1 text-slate-500 hover:text-rose-700 font-medium text-[11px] bg-slate-100 hover:bg-rose-50 px-2 py-1 rounded-lg border border-slate-200 transition-colors cursor-pointer"
-                            title="Quitar notas y desmarcar check de esta semana"
+                            title="Rescatar alumno al listado principal y quitar sus notas de esta semana"
                           >
                             <RotateCcw className="w-3 h-3 text-slate-400" />
-                            <span>Desmarcar check</span>
+                            <span>Rescatar</span>
                           </button>
                         ) : (
                           <span className="inline-flex items-center gap-1 text-amber-800 font-semibold text-[10px] bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200">

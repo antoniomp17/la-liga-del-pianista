@@ -13,13 +13,15 @@ import { AdminDashboard } from "@/components/AdminDashboard";
 import { RulesAndCalendarModal } from "@/components/RulesAndCalendarModal";
 import { StudentLeaderboardResponse } from "@/types/contest";
 import { RefreshCw, BookOpen, Sparkles, Bell } from "lucide-react";
-import { OFFICIAL_CALENDAR } from "@/lib/contestData";
+import { OFFICIAL_CALENDAR, getCurrentCalendarWeek } from "@/lib/contestData";
 
 function ContestAppContent() {
   const searchParams = useSearchParams();
   const [viewMode, setViewMode] = useState<"student" | "admin">("student");
   const [isMuted, setIsMuted] = useState(false);
-  const [publicContestWeek, setPublicContestWeek] = useState<number>(1);
+  const [publicContestWeek, setPublicContestWeek] = useState<number>(() =>
+    getCurrentCalendarWeek()
+  );
 
   // Modal de Bases y Calendario Oficial
   const [showRulesModal, setShowRulesModal] = useState(false);
