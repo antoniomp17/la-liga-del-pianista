@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import {
   Trophy,
   Users,
@@ -57,6 +57,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
   // Estado para la carga semanal
   const [selectedWeek, setSelectedWeek] = useState<number>(() => getCurrentCalendarWeek());
+  const hasInitializedWeekRef = useRef(false);
   const [weeklyScoresInput, setWeeklyScoresInput] = useState<{
     [studentId: string]: { [testId: string]: number | string };
   }>({});
@@ -128,6 +129,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     }
     setAdminToken("");
     setIsAuthenticated(false);
+    hasInitializedWeekRef.current = false;
     onLogout();
   };
 
@@ -145,7 +147,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         setStudents(resData.data.students);
         setFullRanking(resData.data.fullRanking);
 
-        const weekToKeep = targetWeek ?? selectedWeek ?? resData.data.settings.currentWeek;
+        const officialWeek = resData.data.settings.currentWeek || getCurrentCalendarWeek();
+        const weekToKeep =
+          targetWeek ??
+          (hasInitializedWeekRef.current ? selectedWeek : officialWeek);
+        hasInitializedWeekRef.current = true;
         setSelectedWeek(weekToKeep);
         onWeekUpdated?.(resData.data.settings.currentWeek);
 
@@ -176,6 +182,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   };
 
   const handleWeekChange = (week: number) => {
+    hasInitializedWeekRef.current = true;
     setSelectedWeek(week);
     initWeeklyScoresInput(students, week);
   };
